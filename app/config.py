@@ -21,8 +21,13 @@ class Settings:
     llm_api_key: str = field(default_factory=lambda: os.getenv("LLM_API_KEY", ""))
     anthropic_api_key: str = field(default_factory=lambda: os.getenv("ANTHROPIC_API_KEY", ""))
     mock_llm_latency: float = field(default_factory=lambda: _env_float("MOCK_LLM_LATENCY", 2.8))
-    # One SMS segment. Keeps prompts small and token cost predictable.
-    max_message_chars: int = 160
+    llm_timeout_seconds: float = field(default_factory=lambda: _env_float("LLM_TIMEOUT_SECONDS", 30))
+    # How much of the customer's message the model sees. This used to be 160
+    # (one SMS segment), which cut off the part of long messages that said what
+    # was actually wrong. Leads are short; 2000 chars is still a small prompt.
+    max_llm_input_chars: int = 2000
+    # Longest SMS reply we send to a customer (2 segments).
+    max_reply_chars: int = 320
 
     # SMS
     sms_mode: str = field(default_factory=lambda: os.getenv("SMS_MODE", "mock"))  # mock | twilio

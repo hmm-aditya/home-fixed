@@ -175,8 +175,27 @@ def migration_v1(conn: sqlite3.Connection, report: Dict) -> None:
     conn.execute("CREATE INDEX IF NOT EXISTS ix_leads_created_at ON leads(created_at)")
 
 
+def migration_v2(conn: sqlite3.Connection, report: Dict) -> None:
+    """Night emergency alerts. One row per (lead, recipient): never alert twice."""
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS alerts (
+               id          INTEGER PRIMARY KEY AUTOINCREMENT,
+               lead_id     INTEGER NOT NULL REFERENCES leads(id),
+               recipient   TEXT NOT NULL,
+               role        TEXT NOT NULL,        -- dispatcher | overnight
+               body        TEXT NOT NULL,
+               status      TEXT NOT NULL,        -- sending | sent | failed
+               error       TEXT,
+               created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+               sent_at     TEXT,
+               UNIQUE (lead_id, recipient)
+           )"""
+    )
+
+
 MIGRATIONS: List[Tuple[int, str, Callable[[sqlite3.Connection, Dict], None]]] = [
     (1, "idempotent webhook + data repair", migration_v1),
+    (2, "night emergency alerts", migration_v2),
 ]
 LATEST_VERSION = MIGRATIONS[-1][0]
 

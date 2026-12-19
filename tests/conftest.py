@@ -19,7 +19,7 @@ def client(tmp_path, monkeypatch):
         sms_outbox_path=str(tmp_path / "outbox.jsonl"),
         mock_llm_latency=0,
     )
-    for module in ("app.config", "app.db", "app.llm", "app.sms", "app.hours", "app.leads", "app.main"):
+    for module in ("app.config", "app.db", "app.llm", "app.sms", "app.hours", "app.leads", "app.alerts", "app.main"):
         monkeypatch.setattr(f"{module}.settings", test_settings, raising=False)
 
     from fastapi.testclient import TestClient

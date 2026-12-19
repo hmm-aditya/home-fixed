@@ -6,6 +6,7 @@ import sqlite3
 from datetime import datetime, timezone
 from typing import Optional, Tuple
 
+from app.alerts import emergency_customer_reply, maybe_alert_on_call
 from app.config import settings
 from app.db import connect
 from app.hours import from_db_timestamp, is_business_hours, next_opening_phrase
@@ -133,7 +134,10 @@ def process_lead(lead_id: int) -> None:
                  int(triage.needs_review), _now_utc(), lead_id),
             )
 
-        _send_customer_reply(lead, triage, after_hours, received_at)
+        # Night emergency: alert the dispatcher first, then tell the customer
+        # someone has been alerted (only if that is actually true).
+        alert_sent = maybe_alert_on_call(lead_id)
+        _send_customer_reply(lead, triage, after_hours, received_at, alert_sent)
     except Exception as exc:
         logger.exception("Processing lead %s failed", lead_id)
         with connect() as conn:
@@ -143,12 +147,15 @@ def process_lead(lead_id: int) -> None:
             )
 
 
-def _send_customer_reply(lead, triage: Triage, after_hours: bool, received_at: datetime) -> None:
+def _send_customer_reply(lead, triage: Triage, after_hours: bool, received_at: datetime, alert_sent: bool) -> None:
     phone = lead["phone"]
     if not phone:
         status = "skipped"
     else:
-        body = build_reply(lead["name"], triage, after_hours, received_at)
+        if alert_sent:
+            body = emergency_customer_reply(lead["name"], lead["message"])
+        else:
+            body = build_reply(lead["name"], triage, after_hours, received_at)
         try:
             status = "sent" if send_sms(phone, body) else "failed"
         except Exception:

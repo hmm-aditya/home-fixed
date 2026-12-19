@@ -45,5 +45,14 @@ class Settings:
     business_open_hour: int = 8
     business_close_hour: int = 18
 
+    # Night emergency alerts (see SPEC.md). Alerts go to the dispatcher (Rosa),
+    # not straight to a tech. Between overnight_start_hour and opening time they
+    # go to the overnight number instead, if one is set. No number = no alert.
+    alert_dispatcher_phone: str = field(default_factory=lambda: os.getenv("ALERT_DISPATCHER_PHONE", ""))
+    alert_overnight_phone: str = field(default_factory=lambda: os.getenv("ALERT_OVERNIGHT_PHONE", ""))
+    alert_overnight_start_hour: int = field(
+        default_factory=lambda: int(_env_float("ALERT_OVERNIGHT_START_HOUR", 0))
+    )
+
 
 settings = Settings()

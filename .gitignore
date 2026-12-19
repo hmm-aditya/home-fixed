@@ -9,3 +9,4 @@ data/sms_outbox.jsonl
 data/*.bak
 .env.*
 !.env.example
+.DS_Store

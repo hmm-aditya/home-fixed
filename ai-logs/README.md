@@ -1,5 +1,5 @@
 # AI logs
 
-`claude-code-session.zip`: raw export of the Claude Code session (Opus 5.5) that did this task.
-It contains the full conversation transcript and session metadata, unedited.
-Exported just before the final commit, so the last few steps (committing, this file) are not in it.
+`claude-code-session/`: raw, unedited export of the Claude Code session (Opus 5.5) that did this task.
+`transcript.jsonl` is the full conversation; the other files are session metadata.
+It was exported just before the final commits, so the last few steps (committing, the Loom script, pushing) are not in it.
